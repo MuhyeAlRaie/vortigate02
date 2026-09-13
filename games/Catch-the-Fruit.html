@@ -1,0 +1,1072 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Catch the Fruit — Mini Game</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* ===== Design tokens ===== */
+  :root {
+    --sky-top: #FFB088;
+    --sky-mid: #FFD6A0;
+    --sky-bottom: #FFE9B8;
+    --ground: #2D6B3F;
+    --ground-dark: #1A3F26;
+    --accent: #FF5E3A;
+    --accent-dark: #D63B1A;
+    --ink: #2A1F18;
+    --paper: #FFF8EE;
+    --gold: #FFC93C;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    height: 100%;
+    overflow: hidden;
+    font-family: 'Fredoka', system-ui, sans-serif;
+    color: var(--ink);
+    background: var(--sky-top);
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  /* Wrapper holds background gradient behind canvas */
+  #wrap {
+    position: fixed;
+    inset: 0;
+    background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-mid) 40%, var(--sky-bottom) 75%, var(--ground-dark) 75%, var(--ground) 88%);
+  }
+
+  #gameCanvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    touch-action: none;
+  }
+
+  /* ===== HUD ===== */
+  #hud {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    padding: 16px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+    pointer-events: none;
+    z-index: 10;
+  }
+
+  .hud-card {
+    background: var(--paper);
+    border: 3px solid var(--ink);
+    border-radius: 16px;
+    padding: 8px 16px;
+    box-shadow: 0 4px 0 var(--ink);
+    min-width: 90px;
+    text-align: center;
+  }
+
+  .hud-label {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: var(--accent-dark);
+    margin-bottom: 2px;
+  }
+
+  .hud-value {
+    font-size: 26px;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .hud-center {
+    text-align: center;
+    background: var(--ink);
+    color: var(--paper);
+    border-color: var(--ink);
+    box-shadow: 0 4px 0 rgba(0,0,0,0.3);
+  }
+  .hud-center .hud-label { color: var(--gold); }
+  .hud-center .hud-value { color: var(--paper); }
+
+  /* ===== Overlays ===== */
+  .overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    text-align: center;
+    z-index: 20;
+    background: radial-gradient(ellipse at center, rgba(255,180,120,0.35) 0%, rgba(60,30,20,0.55) 100%);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    animation: fadeIn 0.4s ease;
+  }
+  .overlay.hidden { display: none; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  .title-stack {
+    margin-bottom: 24px;
+    animation: float 3s ease-in-out infinite;
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
+
+  .title {
+    font-size: clamp(40px, 9vw, 78px);
+    font-weight: 700;
+    color: var(--paper);
+    text-shadow:
+      0 2px 0 var(--accent-dark),
+      0 4px 0 var(--accent-dark),
+      0 6px 0 var(--ink),
+      0 8px 20px rgba(0,0,0,0.4);
+    line-height: 1;
+    letter-spacing: -1px;
+  }
+
+  .subtitle {
+    margin-top: 12px;
+    font-size: clamp(14px, 3vw, 18px);
+    font-weight: 500;
+    color: var(--paper);
+    opacity: 0.95;
+  }
+
+  .game-over-title {
+    font-size: clamp(36px, 8vw, 64px);
+    font-weight: 700;
+    color: var(--paper);
+    text-shadow:
+      0 2px 0 var(--accent-dark),
+      0 4px 0 var(--ink),
+      0 6px 16px rgba(0,0,0,0.4);
+    line-height: 1;
+  }
+
+  .score-display {
+    margin: 20px 0 28px;
+    padding: 16px 32px;
+    background: var(--paper);
+    border: 3px solid var(--ink);
+    border-radius: 20px;
+    box-shadow: 0 6px 0 var(--ink);
+  }
+  .score-display .label {
+    font-size: 13px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--accent-dark);
+  }
+  .score-display .value {
+    font-size: clamp(48px, 12vw, 80px);
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1;
+    margin-top: 4px;
+    font-variant-numeric: tabular-nums;
+  }
+  .best-line {
+    margin-top: 8px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--ink);
+    opacity: 0.7;
+  }
+  .best-line.new-best {
+    color: var(--accent-dark);
+    font-weight: 700;
+    opacity: 1;
+    animation: pulse 0.8s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.08); }
+  }
+
+  /* ===== Buttons ===== */
+  .btn {
+    font-family: inherit;
+    font-size: clamp(18px, 4vw, 22px);
+    font-weight: 700;
+    color: var(--paper);
+    background: var(--accent);
+    border: 3px solid var(--ink);
+    border-radius: 18px;
+    padding: 14px 36px;
+    cursor: pointer;
+    box-shadow: 0 6px 0 var(--ink);
+    transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.15s ease;
+    letter-spacing: 0.5px;
+  }
+  .btn:hover { background: var(--accent-dark); }
+  .btn:active {
+    transform: translateY(4px);
+    box-shadow: 0 2px 0 var(--ink);
+  }
+
+  .controls-hint {
+    margin-top: 28px;
+    font-size: 13px;
+    color: var(--paper);
+    opacity: 0.85;
+    line-height: 1.6;
+  }
+  .controls-hint kbd {
+    display: inline-block;
+    padding: 2px 8px;
+    background: var(--paper);
+    color: var(--ink);
+    border-radius: 6px;
+    font-family: inherit;
+    font-weight: 700;
+    font-size: 12px;
+    box-shadow: 0 2px 0 var(--ink);
+    margin: 0 2px;
+  }
+
+  /* ===== Mobile control buttons ===== */
+  #mobileControls {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    display: none;
+    justify-content: space-between;
+    padding: 18px 20px calc(18px + env(safe-area-inset-bottom));
+    pointer-events: none;
+    z-index: 15;
+  }
+  .mobile-btn {
+    pointer-events: auto;
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    background: var(--paper);
+    border: 3px solid var(--ink);
+    box-shadow: 0 4px 0 var(--ink);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: transform 0.08s, box-shadow 0.08s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .mobile-btn:active {
+    transform: translateY(3px);
+    box-shadow: 0 1px 0 var(--ink);
+    background: var(--gold);
+  }
+  .mobile-btn svg { width: 32px; height: 32px; }
+
+  @media (max-width: 768px), (pointer: coarse) {
+    #mobileControls { display: flex; }
+  }
+
+  /* Decorative fruit icons floating in title */
+  .fruit-deco {
+    display: inline-block;
+    width: 36px;
+    height: 36px;
+    margin: 0 6px;
+    vertical-align: middle;
+    animation: spin 6s linear infinite;
+  }
+  .fruit-deco:nth-child(2) { animation-delay: -2s; animation-duration: 8s; }
+  .fruit-deco:nth-child(3) { animation-delay: -4s; animation-duration: 7s; }
+  @keyframes spin {
+    0% { transform: rotate(0deg) translateY(0); }
+    50% { transform: rotate(180deg) translateY(-6px); }
+    100% { transform: rotate(360deg) translateY(0); }
+  }
+
+  /* Hide HUD during menu state */
+  #hud.hidden { opacity: 0; pointer-events: none; }
+  #hud { transition: opacity 0.3s; }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <canvas id="gameCanvas"></canvas>
+
+  <!-- HUD -->
+  <div id="hud" class="hidden">
+    <div class="hud-card">
+      <div class="hud-label">Score</div>
+      <div class="hud-value" id="scoreVal">0</div>
+    </div>
+    <div class="hud-card hud-center">
+      <div class="hud-label">Combo</div>
+      <div class="hud-value" id="comboVal">x1</div>
+    </div>
+    <div class="hud-card">
+      <div class="hud-label">Lives</div>
+      <div class="hud-value" id="livesVal">3</div>
+    </div>
+  </div>
+
+  <!-- Start Screen -->
+  <div id="startScreen" class="overlay">
+    <div class="title-stack">
+      <div class="title">Catch the Fruit</div>
+      <div class="subtitle">
+        <svg class="fruit-deco" viewBox="0 0 40 40"><circle cx="20" cy="22" r="14" fill="#E63946"/><path d="M18 8 Q22 4 26 8" stroke="#6B4423" stroke-width="2" fill="none" stroke-linecap="round"/><ellipse cx="22" cy="9" rx="4" ry="2" fill="#4A8B3C" transform="rotate(20 22 9)"/></svg>
+        Move the basket &amp; catch them all
+        <svg class="fruit-deco" viewBox="0 0 40 40"><circle cx="20" cy="20" r="14" fill="#F77F00"/><circle cx="16" cy="17" r="2" fill="#FFD6A0" opacity="0.6"/><path d="M18 8 Q22 4 26 8" stroke="#6B4423" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+      </div>
+    </div>
+    <button class="btn" id="startBtn">Start Game</button>
+    <div class="controls-hint">
+      <kbd>←</kbd> <kbd>→</kbd> or <kbd>A</kbd> <kbd>D</kbd> to move<br>
+      On mobile: drag on screen or tap the buttons
+    </div>
+  </div>
+
+  <!-- Game Over Screen -->
+  <div id="gameOverScreen" class="overlay hidden">
+    <div class="game-over-title">Game Over</div>
+    <div class="score-display">
+      <div class="label">Final Score</div>
+      <div class="value" id="finalScore">0</div>
+      <div class="best-line" id="bestLine">Best: 0</div>
+    </div>
+    <button class="btn" id="restartBtn">Play Again</button>
+  </div>
+
+  <!-- Mobile controls -->
+  <div id="mobileControls">
+    <button class="mobile-btn" id="leftBtn" aria-label="Move left">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#2A1F18" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+    </button>
+    <button class="mobile-btn" id="rightBtn" aria-label="Move right">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#2A1F18" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+    </button>
+  </div>
+</div>
+
+<script>
+/* =========================================================
+   Catch the Fruit — Mini Game
+   - Canvas 2D rendering, hand-drawn fruits
+   - Keyboard + touch + mouse input
+   - Progressive difficulty
+   - Particle effects, screen shake, combo system
+   ========================================================= */
+
+(() => {
+  'use strict';
+
+  // ----- Canvas setup -----
+  const canvas = document.getElementById('gameCanvas');
+  const ctx = canvas.getContext('2d');
+
+  let W = 0, H = 0;          // CSS pixel dimensions
+  let DPR = 1;               // Device pixel ratio for crispness
+
+  function resize() {
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    W = window.innerWidth;
+    H = window.innerHeight;
+    canvas.width = W * DPR;
+    canvas.height = H * DPR;
+    canvas.style.width = W + 'px';
+    canvas.style.height = H + 'px';
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    // Place basket at proper height on resize
+    basket.y = H - 96;
+    basket.x = Math.min(Math.max(basket.x, 60), W - 60);
+    basket.targetX = basket.x;
+  }
+
+  // ----- Game state -----
+  const STATE = { MENU: 'menu', PLAYING: 'playing', GAMEOVER: 'gameover' };
+  let state = STATE.MENU;
+
+  let score = 0;
+  let misses = 0;
+  const MAX_MISSES = 3;
+  let combo = 1;
+  let comboStreak = 0;
+  let bestScore = 0;
+  try { bestScore = parseInt(localStorage.getItem('ctf_best') || '0', 10) || 0; } catch (e) {}
+
+  // ----- Entities -----
+  const basket = {
+    x: 0, y: 0,
+    targetX: 0,
+    width: 120,
+    height: 70,
+    speed: 11,
+    tilt: 0  // for slight rotation when moving
+  };
+
+  const fruits = [];        // active falling fruits
+  const particles = [];     // burst particles
+  const popups = [];        // floating score text
+  const clouds = [];        // background clouds
+
+  // Initialize a few clouds for ambiance
+  for (let i = 0; i < 5; i++) {
+    clouds.push({
+      x: Math.random() * 2000,
+      y: 60 + Math.random() * 180,
+      size: 50 + Math.random() * 50,
+      speed: 0.15 + Math.random() * 0.25,
+      opacity: 0.5 + Math.random() * 0.3
+    });
+  }
+
+  // ----- Difficulty -----
+  function getFallSpeed() {
+    // Base speed grows with score, capped
+    return 2.2 + Math.min(score * 0.08, 5.5);
+  }
+  function getSpawnInterval() {
+    // Spawn faster as score climbs
+    return Math.max(520, 1200 - score * 12);
+  }
+  let lastSpawn = 0;
+
+  // ----- Fruit definitions -----
+  // Each fruit drawn procedurally for a clean vector look
+  const FRUITS = [
+    { type: 'apple',      color: '#E63946', leaf: true,  weight: 30 },
+    { type: 'orange',     color: '#F77F00', leaf: true,  weight: 25 },
+    { type: 'lemon',      color: '#FCBF49', leaf: true,  weight: 18, elongated: true },
+    { type: 'watermelon', color: '#06A77D', leaf: false, weight: 12, big: true },
+    { type: 'cherry',     color: '#C9184A', leaf: true,  weight: 10, small: true },
+    { type: 'grape',      color: '#8338EC', leaf: true,  weight: 5,  special: true }  // rare bonus
+  ];
+
+  function pickFruit() {
+    const total = FRUITS.reduce((s, f) => s + f.weight, 0);
+    let r = Math.random() * total;
+    for (const f of FRUITS) {
+      r -= f.weight;
+      if (r <= 0) return f;
+    }
+    return FRUITS[0];
+  }
+
+  function spawnFruit() {
+    const def = pickFruit();
+    const r = def.big ? 26 : def.small ? 14 : def.elongated ? 18 : 20;
+    fruits.push({
+      def,
+      x: 50 + Math.random() * Math.max(1, W - 100),
+      y: -40,
+      r,
+      vx: (Math.random() - 0.5) * 0.6,
+      vy: getFallSpeed() * (0.9 + Math.random() * 0.25),
+      rot: Math.random() * Math.PI * 2,
+      vrot: (Math.random() - 0.5) * 0.08,
+      wobble: Math.random() * Math.PI * 2
+    });
+  }
+
+  // ----- Input -----
+  const keys = { left: false, right: false };
+
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') { keys.left = true; e.preventDefault(); }
+    if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') { keys.right = true; e.preventDefault(); }
+    if (e.key === ' ' && state === STATE.MENU) { e.preventDefault(); startGame(); }
+    if (e.key === ' ' && state === STATE.GAMEOVER) { e.preventDefault(); startGame(); }
+  });
+  window.addEventListener('keyup', (e) => {
+    if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keys.left = false;
+    if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') keys.right = false;
+  });
+
+  // Touch / drag on canvas
+  let pointerActive = false;
+  function pointerMove(clientX) {
+    if (state !== STATE.PLAYING) return;
+    basket.targetX = clientX;
+  }
+  canvas.addEventListener('touchstart', (e) => {
+    if (state !== STATE.PLAYING) return;
+    pointerActive = true;
+    basket.targetX = e.touches[0].clientX;
+    e.preventDefault();
+  }, { passive: false });
+  canvas.addEventListener('touchmove', (e) => {
+    if (!pointerActive) return;
+    basket.targetX = e.touches[0].clientX;
+    e.preventDefault();
+  }, { passive: false });
+  canvas.addEventListener('touchend', () => { pointerActive = false; });
+
+  // Mouse drag (desktop nicety)
+  canvas.addEventListener('mousedown', (e) => {
+    if (state !== STATE.PLAYING) return;
+    pointerActive = true;
+    basket.targetX = e.clientX;
+  });
+  window.addEventListener('mousemove', (e) => {
+    if (pointerActive) basket.targetX = e.clientX;
+  });
+  window.addEventListener('mouseup', () => { pointerActive = false; });
+
+  // Mobile button controls
+  const leftBtn = document.getElementById('leftBtn');
+  const rightBtn = document.getElementById('rightBtn');
+  const setBtn = (btn, key) => {
+    const press = (e) => { e.preventDefault(); keys[key] = true; };
+    const release = (e) => { e.preventDefault(); keys[key] = false; };
+    btn.addEventListener('touchstart', press, { passive: false });
+    btn.addEventListener('touchend', release);
+    btn.addEventListener('touchcancel', release);
+    btn.addEventListener('mousedown', press);
+    btn.addEventListener('mouseup', release);
+    btn.addEventListener('mouseleave', release);
+  };
+  setBtn(leftBtn, 'left');
+  setBtn(rightBtn, 'right');
+
+  // ----- Game flow -----
+  const startScreen = document.getElementById('startScreen');
+  const gameOverScreen = document.getElementById('gameOverScreen');
+  const hudEl = document.getElementById('hud');
+  const scoreVal = document.getElementById('scoreVal');
+  const livesVal = document.getElementById('livesVal');
+  const comboVal = document.getElementById('comboVal');
+  const finalScore = document.getElementById('finalScore');
+  const bestLine = document.getElementById('bestLine');
+
+  document.getElementById('startBtn').addEventListener('click', startGame);
+  document.getElementById('restartBtn').addEventListener('click', startGame);
+
+  function startGame() {
+    score = 0;
+    misses = 0;
+    combo = 1;
+    comboStreak = 0;
+    fruits.length = 0;
+    particles.length = 0;
+    popups.length = 0;
+    basket.x = W / 2;
+    basket.targetX = W / 2;
+    basket.y = H - 96;
+    basket.tilt = 0;
+    lastSpawn = performance.now();
+    state = STATE.PLAYING;
+    startScreen.classList.add('hidden');
+    gameOverScreen.classList.add('hidden');
+    hudEl.classList.remove('hidden');
+    updateHUD();
+  }
+
+  function endGame() {
+    state = STATE.GAMEOVER;
+    const isNewBest = score > bestScore;
+    if (isNewBest) {
+      bestScore = score;
+      try { localStorage.setItem('ctf_best', String(bestScore)); } catch (e) {}
+    }
+    finalScore.textContent = score;
+    bestLine.textContent = isNewBest ? 'New Best!' : 'Best: ' + bestScore;
+    bestLine.classList.toggle('new-best', isNewBest);
+    gameOverScreen.classList.remove('hidden');
+    hudEl.classList.add('hidden');
+  }
+
+  function updateHUD() {
+    scoreVal.textContent = score;
+    livesVal.textContent = MAX_MISSES - misses;
+    comboVal.textContent = 'x' + combo;
+  }
+
+  // ----- Effects -----
+  let shake = 0;
+
+  function burst(x, y, color, count = 14) {
+    for (let i = 0; i < count; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const s = 2 + Math.random() * 5;
+      particles.push({
+        x, y,
+        vx: Math.cos(a) * s,
+        vy: Math.sin(a) * s - 2,
+        life: 1,
+        decay: 0.02 + Math.random() * 0.02,
+        size: 3 + Math.random() * 4,
+        color,
+        gravity: 0.25
+      });
+    }
+  }
+
+  function popup(x, y, text, color) {
+    popups.push({ x, y, text, color, life: 1, vy: -1.6 });
+  }
+
+  // ----- Update -----
+  function update(dt, now) {
+    // Always animate clouds for ambient feel
+    for (const c of clouds) {
+      c.x -= c.speed;
+      if (c.x < -c.size * 2) {
+        c.x = W + c.size;
+        c.y = 60 + Math.random() * 180;
+      }
+    }
+
+    if (state !== STATE.PLAYING) return;
+
+    // Movement input
+    if (keys.left)  basket.targetX -= basket.speed;
+    if (keys.right) basket.targetX += basket.speed;
+    basket.targetX = Math.max(basket.width / 2, Math.min(W - basket.width / 2, basket.targetX));
+
+    // Smooth basket follow with tilt
+    const dx = basket.targetX - basket.x;
+    basket.x += dx * 0.22;
+    basket.tilt += (dx * 0.002 - basket.tilt) * 0.2;
+
+    // Spawn fruits
+    if (now - lastSpawn > getSpawnInterval()) {
+      spawnFruit();
+      lastSpawn = now;
+    }
+
+    // Update fruits
+    const fallSpeed = getFallSpeed();
+    for (let i = fruits.length - 1; i >= 0; i--) {
+      const f = fruits[i];
+      f.wobble += 0.06;
+      f.x += f.vx + Math.sin(f.wobble) * 0.3;
+      f.y += f.vy;
+      f.vy = Math.min(f.vy + 0.03, fallSpeed * 1.6); // slight acceleration
+      f.rot += f.vrot;
+
+      // Catch detection — basket opening
+      const bx = basket.x, by = basket.y;
+      const halfW = basket.width / 2 - 12;
+      if (f.y + f.r > by - 8 && f.y - f.r < by + 12 &&
+          f.x > bx - halfW && f.x < bx + halfW) {
+        // Caught!
+        const base = f.def.special ? 5 : 1;
+        const gained = base * combo;
+        score += gained;
+        comboStreak++;
+        if (comboStreak >= 3 && combo < 5) {
+          combo = Math.min(5, combo + 1);
+          comboStreak = 0;
+          popup(basket.x, basket.y - 50, 'COMBO UP!', '#FFC93C');
+        }
+        burst(f.x, f.y, f.def.color, f.def.special ? 24 : 14);
+        popup(f.x, f.y - 10, '+' + gained, f.def.color);
+        fruits.splice(i, 1);
+        updateHUD();
+        continue;
+      }
+
+      // Missed (fell below basket)
+      if (f.y - f.r > H + 20) {
+        misses++;
+        combo = 1;
+        comboStreak = 0;
+        shake = 14;
+        burst(f.x, H - 80, '#888', 8);
+        popup(f.x, H - 100, 'Miss!', '#8B3A3A');
+        fruits.splice(i, 1);
+        updateHUD();
+        if (misses >= MAX_MISSES) {
+          endGame();
+          return;
+        }
+      }
+    }
+
+    // Update particles
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vy += p.gravity;
+      p.vx *= 0.98;
+      p.life -= p.decay;
+      if (p.life <= 0) particles.splice(i, 1);
+    }
+
+    // Update popups
+    for (let i = popups.length - 1; i >= 0; i--) {
+      const p = popups[i];
+      p.y += p.vy;
+      p.vy *= 0.95;
+      p.life -= 0.018;
+      if (p.life <= 0) popups.splice(i, 1);
+    }
+
+    // Decay screen shake
+    if (shake > 0) shake = Math.max(0, shake - 0.8);
+  }
+
+  // ----- Rendering -----
+
+  function drawClouds() {
+    for (const c of clouds) {
+      ctx.save();
+      ctx.globalAlpha = c.opacity;
+      ctx.fillStyle = '#FFFFFF';
+      const s = c.size;
+      ctx.beginPath();
+      ctx.arc(c.x, c.y, s * 0.5, 0, Math.PI * 2);
+      ctx.arc(c.x + s * 0.4, c.y - s * 0.1, s * 0.4, 0, Math.PI * 2);
+      ctx.arc(c.x + s * 0.8, c.y, s * 0.45, 0, Math.PI * 2);
+      ctx.arc(c.x + s * 0.3, c.y + s * 0.15, s * 0.35, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  // Distant tree silhouette layer for depth
+  function drawTrees() {
+    const groundY = H * 0.88;
+    ctx.save();
+    ctx.fillStyle = 'rgba(45, 107, 63, 0.55)';
+    // Far hills
+    ctx.beginPath();
+    ctx.moveTo(0, groundY);
+    const segs = 8;
+    for (let i = 0; i <= segs; i++) {
+      const x = (W / segs) * i;
+      const y = groundY - 30 - Math.sin(i * 1.7) * 14;
+      ctx.lineTo(x, y);
+    }
+    ctx.lineTo(W, H);
+    ctx.lineTo(0, H);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawGround() {
+    const groundY = H * 0.88;
+    // Ground gradient
+    const g = ctx.createLinearGradient(0, groundY, 0, H);
+    g.addColorStop(0, '#3D8C4F');
+    g.addColorStop(1, '#1A3F26');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, groundY, W, H - groundY);
+
+    // Grass tufts
+    ctx.strokeStyle = '#5BB06A';
+    ctx.lineWidth = 2;
+    for (let i = 0; i < W; i += 14) {
+      const h = 6 + ((i * 7) % 8);
+      ctx.beginPath();
+      ctx.moveTo(i, groundY);
+      ctx.lineTo(i - 2, groundY - h);
+      ctx.moveTo(i, groundY);
+      ctx.lineTo(i + 2, groundY - h);
+      ctx.stroke();
+    }
+  }
+
+  function drawBasket() {
+    ctx.save();
+    ctx.translate(basket.x, basket.y);
+    ctx.rotate(basket.tilt);
+
+    const w = basket.width;
+    const h = basket.height;
+
+    // Shadow on ground
+    ctx.save();
+    ctx.fillStyle = 'rgba(0,0,0,0.2)';
+    ctx.beginPath();
+    ctx.ellipse(0, h/2 + 8, w/2, 8, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    // Basket back (rim)
+    ctx.fillStyle = '#8B5A2B';
+    ctx.beginPath();
+    ctx.ellipse(0, -h/2 + 8, w/2, 12, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Basket body — trapezoid
+    const topW = w;
+    const botW = w * 0.7;
+    ctx.fillStyle = '#A87038';
+    ctx.beginPath();
+    ctx.moveTo(-topW/2, -h/2 + 8);
+    ctx.lineTo(topW/2, -h/2 + 8);
+    ctx.lineTo(botW/2, h/2);
+    ctx.lineTo(-botW/2, h/2);
+    ctx.closePath();
+    ctx.fill();
+
+    // Weave pattern — vertical lines
+    ctx.strokeStyle = '#6B4423';
+    ctx.lineWidth = 2;
+    for (let i = -3; i <= 3; i++) {
+      const t = i / 3;
+      const xTop = t * topW / 2;
+      const xBot = t * botW / 2;
+      ctx.beginPath();
+      ctx.moveTo(xTop, -h/2 + 8);
+      ctx.lineTo(xBot, h/2);
+      ctx.stroke();
+    }
+    // Horizontal weave
+    for (let j = 1; j < 4; j++) {
+      const ty = -h/2 + 8 + (j / 4) * h;
+      const lw = topW/2 - (topW/2 - botW/2) * (j / 4);
+      ctx.beginPath();
+      ctx.moveTo(-lw, ty);
+      ctx.lineTo(lw, ty);
+      ctx.stroke();
+    }
+
+    // Rim highlight
+    ctx.fillStyle = '#C68B5B';
+    ctx.beginPath();
+    ctx.ellipse(0, -h/2 + 8, w/2, 12, 0, Math.PI, Math.PI * 2);
+    ctx.fill();
+
+    // Rim outline
+    ctx.strokeStyle = '#4A2E16';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.ellipse(0, -h/2 + 8, w/2, 12, 0, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Handle
+    ctx.strokeStyle = '#6B4423';
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.arc(0, -h/2 + 4, w/2 - 8, Math.PI, 0, false);
+    ctx.stroke();
+
+    ctx.restore();
+  }
+
+  function drawFruit(f) {
+    ctx.save();
+    ctx.translate(f.x, f.y);
+    ctx.rotate(f.rot);
+
+    const def = f.def;
+    const r = f.r;
+
+    // Soft shadow under fruit
+    ctx.fillStyle = 'rgba(0,0,0,0.12)';
+    ctx.beginPath();
+    ctx.ellipse(2, 4, r * 0.9, r * 0.9, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Body
+    ctx.fillStyle = def.color;
+    ctx.beginPath();
+    if (def.elongated) {
+      // Lemon: oval
+      ctx.ellipse(0, 0, r * 0.8, r, 0, 0, Math.PI * 2);
+    } else if (def.type === 'watermelon') {
+      // Watermelon slice (half circle)
+      ctx.moveTo(-r, 0);
+      ctx.arc(0, 0, r, Math.PI, 0, false);
+      ctx.closePath();
+    } else if (def.type === 'grape') {
+      // Cluster of small circles
+      const positions = [[0, -r*0.6], [-r*0.5, 0], [r*0.5, 0], [0, r*0.3], [-r*0.25, r*0.6], [r*0.25, r*0.6]];
+      for (const [px, py] of positions) {
+        ctx.moveTo(px + r*0.35, py);
+        ctx.arc(px, py, r*0.35, 0, Math.PI * 2);
+      }
+    } else {
+      ctx.arc(0, 0, r, 0, Math.PI * 2);
+    }
+    ctx.fill();
+
+    // Watermelon interior
+    if (def.type === 'watermelon') {
+      // Red interior
+      ctx.fillStyle = '#FF4D6D';
+      ctx.beginPath();
+      ctx.moveTo(-r * 0.85, 0);
+      ctx.arc(0, 0, r * 0.85, Math.PI, 0, false);
+      ctx.closePath();
+      ctx.fill();
+      // Seeds
+      ctx.fillStyle = '#2A1F18';
+      for (let i = -2; i <= 2; i++) {
+        ctx.beginPath();
+        ctx.ellipse(i * r * 0.25, -r * 0.35, 2, 4, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      // Green rim
+      ctx.strokeStyle = '#06A77D';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.arc(0, 0, r, Math.PI, 0, false);
+      ctx.stroke();
+    }
+
+    // Highlight
+    if (def.type !== 'watermelon' && def.type !== 'grape') {
+      ctx.fillStyle = 'rgba(255,255,255,0.4)';
+      ctx.beginPath();
+      ctx.ellipse(-r * 0.35, -r * 0.35, r * 0.25, r * 0.18, -0.6, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Leaf
+    if (def.leaf) {
+      ctx.save();
+      ctx.translate(0, -r);
+      ctx.rotate(-0.4);
+      ctx.fillStyle = '#4A8B3C';
+      ctx.beginPath();
+      ctx.ellipse(4, -2, 7, 3.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+      // Stem
+      ctx.strokeStyle = '#6B4423';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(2, -4);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Grape stem
+    if (def.type === 'grape') {
+      ctx.strokeStyle = '#6B4423';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(0, -r);
+      ctx.lineTo(0, -r - 6);
+      ctx.stroke();
+    }
+
+    // Outline
+    if (def.type !== 'watermelon' && def.type !== 'grape') {
+      ctx.strokeStyle = 'rgba(0,0,0,0.25)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      if (def.elongated) {
+        ctx.ellipse(0, 0, r * 0.8, r, 0, 0, Math.PI * 2);
+      } else {
+        ctx.arc(0, 0, r, 0, Math.PI * 2);
+      }
+      ctx.stroke();
+    }
+
+    ctx.restore();
+  }
+
+  function drawParticles() {
+    for (const p of particles) {
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, p.life);
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.size * p.life, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  function drawPopups() {
+    for (const p of popups) {
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, p.life);
+      ctx.font = '700 22px Fredoka, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = 'rgba(0,0,0,0.4)';
+      ctx.strokeText(p.text, p.x, p.y);
+      ctx.fillStyle = p.color;
+      ctx.fillText(p.text, p.x, p.y);
+      ctx.restore();
+    }
+  }
+
+  function render() {
+    // Apply screen shake
+    let sx = 0, sy = 0;
+    if (shake > 0) {
+      sx = (Math.random() - 0.5) * shake;
+      sy = (Math.random() - 0.5) * shake;
+    }
+
+    ctx.save();
+    ctx.translate(sx, sy);
+
+    // Sky gradient background (drawn on canvas to ensure consistency)
+    const sky = ctx.createLinearGradient(0, 0, 0, H * 0.88);
+    sky.addColorStop(0, '#FFB088');
+    sky.addColorStop(0.4, '#FFD6A0');
+    sky.addColorStop(1, '#FFE9B8');
+    ctx.fillStyle = sky;
+    ctx.fillRect(-20, -20, W + 40, H + 40);
+
+    // Sun glow
+    const sunGrad = ctx.createRadialGradient(W * 0.75, 110, 20, W * 0.75, 110, 220);
+    sunGrad.addColorStop(0, 'rgba(255, 235, 180, 0.9)');
+    sunGrad.addColorStop(1, 'rgba(255, 235, 180, 0)');
+    ctx.fillStyle = sunGrad;
+    ctx.fillRect(W * 0.5, 0, W * 0.5, 320);
+
+    // Sun disc
+    ctx.fillStyle = '#FFF4D6';
+    ctx.beginPath();
+    ctx.arc(W * 0.75, 110, 50, 0, Math.PI * 2);
+    ctx.fill();
+
+    drawClouds();
+    drawTrees();
+    drawGround();
+
+    // Draw fruits, basket, particles
+    for (const f of fruits) drawFruit(f);
+    drawBasket();
+    drawParticles();
+    drawPopups();
+
+    ctx.restore();
+  }
+
+  // ----- Main loop -----
+  let lastTime = performance.now();
+  function loop(now) {
+    const dt = Math.min(now - lastTime, 50);
+    lastTime = now;
+    update(dt, now);
+    render();
+    requestAnimationFrame(loop);
+  }
+
+  // ----- Init -----
+  window.addEventListener('resize', resize);
+  window.addEventListener('orientationchange', resize);
+  resize();
+  basket.x = W / 2;
+  basket.targetX = W / 2;
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
