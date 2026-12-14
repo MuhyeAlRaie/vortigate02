@@ -38,6 +38,28 @@
     items.forEach(function (el) { el.classList.add('in'); });
   }
 
+  // Portfolio video modal (Google Drive preview, loaded only on click)
+  var modal = document.getElementById('pf-modal');
+  if (modal) {
+    var frame = modal.querySelector('.pf-frame'), mt = document.getElementById('pf-modal-title'), lastBtn = null;
+    var closeModal = function () {
+      modal.hidden = true; frame.innerHTML = ''; document.body.classList.remove('pf-lock');
+      if (lastBtn) lastBtn.focus();
+    };
+    document.querySelectorAll('.pf-open').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        lastBtn = btn; mt.textContent = btn.getAttribute('data-title');
+        frame.innerHTML = '<iframe src="https://drive.google.com/file/d/' + btn.getAttribute('data-video') +
+          '/preview" allow="autoplay; fullscreen" allowfullscreen title="' + btn.getAttribute('data-title').replace(/"/g, '&quot;') + '"></iframe>';
+        modal.hidden = false; document.body.classList.add('pf-lock');
+        modal.querySelector('.pf-close').focus();
+      });
+    });
+    modal.querySelector('.pf-close').addEventListener('click', closeModal);
+    modal.addEventListener('click', function (e) { if (e.target === modal) closeModal(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !modal.hidden) closeModal(); });
+  }
+
   // Footer year
   var y = document.getElementById('year');
   if (y) y.textContent = new Date().getFullYear();

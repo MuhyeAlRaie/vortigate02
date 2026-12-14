@@ -21,7 +21,7 @@
 - [Mixed Reality Solutions](https://www.vortigate.com/mixed-reality-solutions)
 - [Web Development](https://www.vortigate.com/web-development)
 - [3D Animation](https://www.vortigate.com/3danimation)
-- [Showcases](https://www.vortigate.com/showcases): selected projects
+- [Showcases](https://www.vortigate.com/showcases): selected projects and the project portfolio (VR apartment tour, Real Estate Digital Platform walkthrough, villa visualization in Bosnia, home and office interior design, interactive office experience for PC, residential and construction 3D animation, factory and warehouse virtual walkthroughs, General Safety Venue 2025 safety experience)
 - [Products](https://www.vortigate.com/products)
 - [Partnership Programs](https://www.vortigate.com/partnership): Innovators (referral), Visionary Partners (agencies), Pioneer Partners (resellers, MSPs, integrators)
 - [Contact](https://www.vortigate.com/contact-us)

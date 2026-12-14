@@ -1,0 +1,12 @@
+{
+  "fps": 30,
+  "width": 1920,
+  "height": 1080,
+  "scenes": [
+    { "id": "Scene01", "name": "Digital Awakening",   "duration": 150 },
+    { "id": "Scene02", "name": "Connected Innovation", "duration": 180 },
+    { "id": "Scene03", "name": "Beyond Reality",       "duration": 240 },
+    { "id": "Scene04", "name": "Logo Formation",       "duration": 210 },
+    { "id": "Scene05", "name": "Brand Statement",      "duration": 120 }
+  ]
+}

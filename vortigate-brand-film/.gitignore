@@ -1,0 +1,4 @@
+node_modules/
+out/parts/
+out/*.tmp.mp4
+.DS_Store
