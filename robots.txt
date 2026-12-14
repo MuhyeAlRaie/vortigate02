@@ -1,1 +1,31 @@
+# Vortigate — search engines and AI answer engines are welcome
+User-agent: *
+Allow: /
+Disallow: /_backup-before-rebrand/
+
+# AI search & answer engines (GEO)
+User-agent: GPTBot
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: Claude-SearchBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: Applebot-Extended
+Allow: /
+
 Sitemap: https://www.vortigate.com/sitemap.xml

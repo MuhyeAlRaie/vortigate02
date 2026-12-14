@@ -1,0 +1,44 @@
+# Vortigate
+
+> Vortigate is an immersive technology company founded in 2023 and based in Amman, Jordan. It builds Virtual Reality (VR), Augmented Reality (AR) and Mixed Reality (MR) solutions, web platforms, and 3D animation and visualization for businesses in Jordan, Saudi Arabia and the United Arab Emirates (including Dubai). The website is available in English and Arabic (فورتيجيت).
+
+## Key facts
+- Name: Vortigate (Arabic: فورتيجيت)
+- Founded: 2023, Amman, Jordan
+- Markets served: Jordan, Saudi Arabia, United Arab Emirates
+- Services: VR training & simulation, VR/AR/MR product configurators, virtual tours, web-based AR (no app required), digital twin integration, VR/AR/MR games and virtual try-on, custom web development, 3D animation and architectural visualization
+- Industries: education & training, real estate & tourism, healthcare, retail & marketing, manufacturing, gaming & entertainment
+- Products: Real Estate Digital Platform, VR Capsule, VORTISHOP (https://www.vortishop.com)
+- Contact: sales@vortigate.com · +962 781313782 (Jordan) · +966 537920323 (Saudi Arabia)
+
+## Pages (English)
+- [Home](https://www.vortigate.com/): overview, services, showcases, FAQ
+- [About Us](https://www.vortigate.com/about-us): history, vision, mission, values and strategic goals
+- [Innovation Streams](https://www.vortigate.com/innovation-streams): all service lines
+- [Virtual Reality Solutions](https://www.vortigate.com/virtual-reality-solutions)
+- [Augmented Reality Solutions](https://www.vortigate.com/augmented-reality-solutions)
+- [Mixed Reality Solutions](https://www.vortigate.com/mixed-reality-solutions)
+- [Web Development](https://www.vortigate.com/web-development)
+- [3D Animation](https://www.vortigate.com/3danimation)
+- [Showcases](https://www.vortigate.com/showcases): selected projects
+- [Products](https://www.vortigate.com/products)
+- [Partnership Programs](https://www.vortigate.com/partnership): Innovators (referral), Visionary Partners (agencies), Pioneer Partners (resellers, MSPs, integrators)
+- [Contact](https://www.vortigate.com/contact-us)
+
+## Pages (Arabic / العربية)
+- [الرئيسية](https://www.vortigate.com/ar/)
+- [من نحن](https://www.vortigate.com/ar/about-us)
+- [مسارات الابتكار](https://www.vortigate.com/ar/innovation-streams)
+- [الواقع الافتراضي](https://www.vortigate.com/ar/virtual-reality-solutions)
+- [الواقع المعزز](https://www.vortigate.com/ar/augmented-reality-solutions)
+- [الواقع المختلط](https://www.vortigate.com/ar/mixed-reality-solutions)
+- [تطوير المواقع](https://www.vortigate.com/ar/web-development)
+- [الرسوم ثلاثية الأبعاد](https://www.vortigate.com/ar/3danimation)
+- [أعمالنا](https://www.vortigate.com/ar/showcases)
+- [المنتجات](https://www.vortigate.com/ar/products)
+- [الشراكة](https://www.vortigate.com/ar/partnership)
+- [تواصل معنا](https://www.vortigate.com/ar/contact-us)
+
+## Demos
+- [Real Estate Digital Platform demo (EN)](https://www.vortigate.com/RealEstateDigitalPlatform)
+- [Real Estate Digital Platform demo (AR)](https://www.vortigate.com/RealEstateDigitalPlatform-AR)
