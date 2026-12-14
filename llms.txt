@@ -8,7 +8,8 @@
 - Markets served: Jordan, Saudi Arabia, United Arab Emirates
 - Services: VR training & simulation, VR/AR/MR product configurators, virtual tours, web-based AR (no app required), digital twin integration, VR/AR/MR games and virtual try-on, custom web development, 3D animation and architectural visualization
 - Industries: education & training, real estate & tourism, healthcare, retail & marketing, manufacturing, gaming & entertainment
-- Products: Real Estate Digital Platform, VR Capsule, VORTISHOP (https://www.vortishop.com)
+- Products: Real Estate Digital Platform, VR Capsule, Doodle World (https://doodleworld.vortigate.com/), VORTISHOP (https://www.vortishop.com)
+- Doodle World: children draw on paper, a phone snaps the drawing, and it comes alive in a magical 3D world on a big screen; Story Mode then turns the whole group's drawings into a 2–3 minute narrated story in Arabic or English where every child hears their own name. No app to install. Made for nurseries, kindergartens, schools, play venues, cafés, restaurants, malls and hotels.
 - Contact: sales@vortigate.com · +962 781313782 (Jordan) · +966 537920323 (Saudi Arabia)
 
 ## Pages (English)
@@ -40,5 +41,6 @@
 - [تواصل معنا](https://www.vortigate.com/ar/contact-us)
 
 ## Demos
+- [Doodle World](https://doodleworld.vortigate.com/)
 - [Real Estate Digital Platform demo (EN)](https://www.vortigate.com/RealEstateDigitalPlatform)
 - [Real Estate Digital Platform demo (AR)](https://www.vortigate.com/RealEstateDigitalPlatform-AR)
