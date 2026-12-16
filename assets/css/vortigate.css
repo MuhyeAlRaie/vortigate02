@@ -235,9 +235,10 @@ p { margin: 0; }
 @media (max-width: 980px) {
   .nav-toggle { display: flex; }
   .main-nav { position: fixed; top: 79px; left: 0; right: 0; background: #fff; flex-direction: column; align-items: stretch; gap: 0; padding: 12px 24px 24px; border-bottom: 1px solid var(--line); box-shadow: var(--shadow-lg); max-height: calc(100vh - 79px); overflow-y: auto; transform: translateY(-12px); opacity: 0; visibility: hidden; transition: .25s; }
-  .main-nav.open { transform: none; opacity: 1; visibility: visible; }
+  .main-nav:not(.open) { pointer-events: none; }
+  .main-nav.open { transform: none; opacity: 1; visibility: visible; pointer-events: auto; }
   .main-nav > a, .has-sub > a { padding: 14px 0; border-bottom: 1px solid var(--line); display: block; }
-  .has-sub .sub { position: static; opacity: 1; visibility: visible; transform: none; box-shadow: none; border: 0; padding: 4px 0 8px 12px; min-width: 0; }
+  .has-sub .sub { position: static; opacity: 1; visibility: inherit; pointer-events: inherit; transform: none; box-shadow: none; border: 0; padding: 4px 0 8px 12px; min-width: 0; }
   .nav-cta { margin-top: 16px; }
   .hero-inner, .about-grid, .duo-grid { grid-template-columns: 1fr; }
   .hero-visual { margin: 0 auto; max-width: 420px; }
